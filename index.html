@@ -1,0 +1,858 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.5, user-scalable=yes">
+    <title>VIVA CHECKER PRO · Merit List 2026</title>
+    <style>
+        /* reset & base */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* animated background (subtle on mobile) */
+        body::before {
+            content: '';
+            position: absolute;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.08) 0%, transparent 50%);
+            animation: rotate 30s linear infinite;
+            z-index: 0;
+        }
+
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        /* main card - fully responsive */
+        .card {
+            position: relative;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            width: 100%;
+            max-width: 620px;       /* slightly wider for large screens, but shrinks nicely */
+            border-radius: clamp(32px, 6vw, 48px);  /* responsive radius */
+            box-shadow: 
+                0 25px 50px -12px rgba(0, 0, 0, 0.5),
+                0 10px 30px -15px rgba(0, 0, 0, 0.6),
+                inset 0 1px 2px rgba(255, 255, 255, 0.7);
+            padding: clamp(24px, 5vw, 44px) clamp(20px, 4vw, 36px);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            z-index: 1;
+            animation: slideUp 0.6s ease-out;
+            transition: all 0.2s;
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* shine effect (disable on mobile if needed, but fine) */
+        .card::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.8s;
+            pointer-events: none;
+            border-radius: inherit;
+        }
+        .card:hover::after {
+            left: 100%;
+        }
+
+        /* header */
+        .header {
+            text-align: center;
+            margin-bottom: clamp(20px, 4vh, 32px);
+        }
+
+        .badge-container {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+        }
+
+        .badge {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 6px 18px;
+            border-radius: 40px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            letter-spacing: 0.3px;
+            box-shadow: 0 8px 16px -6px rgba(102, 126, 234, 0.5);
+            border: 1px solid rgba(255,255,255,0.3);
+            white-space: nowrap;
+        }
+        .badge:first-child {
+            background: linear-gradient(135deg, #f093fb, #f5576c);
+        }
+
+        h1 {
+            font-size: clamp(2rem, 8vw, 3.2rem);  /* fluid typography */
+            font-weight: 800;
+            background: linear-gradient(135deg, #1e2b4a, #2d3e6e);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 6px;
+            letter-spacing: -0.02em;
+            line-height: 1.2;
+        }
+
+        .subtitle {
+            color: #2d3748;
+            font-size: clamp(0.9rem, 3vw, 1.1rem);
+            font-weight: 500;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px 16px;
+            background: #f7fafc;
+            padding: 10px 18px;
+            border-radius: 60px;
+            margin-top: 16px;
+            border: 1px solid #e2e8f0;
+            flex-wrap: wrap;
+        }
+
+        .date-chip {
+            background: linear-gradient(135deg, #48bb78, #38a169);
+            color: white;
+            padding: 4px 16px;
+            border-radius: 40px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            box-shadow: 0 4px 8px rgba(72, 187, 120, 0.3);
+            white-space: nowrap;
+        }
+
+        /* note card */
+        .note-card {
+            background: linear-gradient(135deg, #fef3c7, #fde68a);
+            border-radius: 24px;
+            padding: 16px 18px;
+            margin-bottom: 28px;
+            border-left: 6px solid #f59e0b;
+            box-shadow: 0 10px 20px -8px rgba(245, 158, 11, 0.3);
+            animation: pulse 2.5s infinite ease-in-out;
+        }
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.01); }
+            100% { transform: scale(1); }
+        }
+
+        .note-icon {
+            background: #f59e0b;
+            color: white;
+            width: 28px;
+            height: 28px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            margin-right: 12px;
+            font-weight: bold;
+            flex-shrink: 0;
+        }
+
+        /* input groups - mobile friendly */
+        .input-group {
+            margin-bottom: 22px;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            color: #2d3748;
+            margin-bottom: 6px;
+            margin-left: 8px;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+        }
+
+        .input-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .input-icon {
+            position: absolute;
+            left: 18px;
+            font-size: 1.3rem;
+            color: #667eea;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        /* icon pseudo */
+        #rollInput ~ .input-icon::before {
+            content: '🔢';
+        }
+        #phoneInput ~ .input-icon::before {
+            content: '📱';
+        }
+
+        input {
+            width: 100%;
+            padding: 16px 18px 16px 52px;
+            font-size: 1rem;
+            background: white;
+            border: 2px solid #e2e8f0;
+            border-radius: 30px;
+            outline: none;
+            transition: all 0.2s;
+            color: #1a202c;
+            font-weight: 500;
+            -webkit-appearance: none;
+            appearance: none;
+        }
+
+        input:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.2), 0 6px 12px -8px #667eea;
+            transform: translateY(-1px);
+        }
+
+        /* big button — easy to tap on mobile */
+        .button {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 16px 20px;
+            font-size: 1.3rem;
+            font-weight: 700;
+            border-radius: 40px;
+            width: 100%;
+            cursor: pointer;
+            box-shadow: 0 18px 30px -12px rgba(102, 126, 234, 0.6);
+            transition: all 0.2s;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            position: relative;
+            overflow: hidden;
+            margin-top: 8px;
+            min-height: 64px;       /* good tap target */
+        }
+
+        .button::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.25);
+            transform: translate(-50%, -50%);
+            transition: width 0.5s, height 0.5s;
+        }
+
+        .button:hover::before {
+            width: 350px;
+            height: 350px;
+        }
+
+        .button:active {
+            transform: scale(0.98);
+        }
+
+        /* result box - responsive text */
+        .result-box {
+            margin-top: 28px;
+            padding: 24px 16px;
+            border-radius: 36px;
+            text-align: center;
+            font-size: 1.7rem;
+            font-weight: 700;
+            transition: all 0.3s;
+            min-height: 130px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: #f8fafc;
+            border: 2px solid #e2e8f0;
+            word-break: break-word;
+        }
+
+        .result-box.pass {
+            background: linear-gradient(135deg, #f0fff4, #dcfce7);
+            border-color: #48bb78;
+            color: #22543d;
+            box-shadow: 0 18px 25px -12px #48bb78;
+        }
+
+        .result-box.fail {
+            background: linear-gradient(135deg, #fff5f5, #fed7d7);
+            border-color: #f56565;
+            color: #742a2a;
+            box-shadow: 0 18px 25px -12px #f56565;
+        }
+
+        .details {
+            font-size: 1rem;
+            font-weight: 500;
+            margin-top: 12px;
+            padding: 12px 16px;
+            background: rgba(255,255,255,0.8);
+            backdrop-filter: blur(5px);
+            border-radius: 32px;
+            width: 100%;
+            border: 1px solid rgba(72,187,120,0.3);
+            line-height: 1.5;
+        }
+
+        /* stats row - flex wrap */
+        .stats {
+            display: flex;
+            justify-content: center;
+            gap: 12px 20px;
+            margin-top: 20px;
+            font-size: 0.9rem;
+            color: #2d3748;
+            flex-wrap: wrap;
+        }
+
+        .stat-item {
+            background: #edf2f7;
+            padding: 6px 18px;
+            border-radius: 30px;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        /* footer */
+        .footer {
+            margin-top: 36px;
+            text-align: center;
+            padding: 20px 8px 8px;
+            border-top: 2px dashed #cbd5e0;
+        }
+
+        .linkedin-link {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            background: #0077b5;
+            color: white;
+            padding: 12px 26px;
+            border-radius: 50px;
+            text-decoration: none;
+            font-weight: 600;
+            margin: 8px 0 12px;
+            transition: all 0.2s;
+            border: 1px solid rgba(255,255,255,0.3);
+            width: auto;
+            max-width: 100%;
+            font-size: 1rem;
+        }
+
+        .linkedin-link:hover {
+            background: #005885;
+            transform: translateY(-2px);
+        }
+
+        .linkedin-link:active {
+            transform: translateY(0);
+        }
+
+        /* loading spinner */
+        .loading {
+            display: inline-block;
+            width: 22px;
+            height: 22px;
+            border: 3px solid rgba(255,255,255,0.4);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* extra small devices (under 400) */
+        @media (max-width: 400px) {
+            .badge {
+                font-size: 0.75rem;
+                padding: 5px 12px;
+            }
+            h1 {
+                font-size: 2rem;
+            }
+            .subtitle {
+                flex-direction: column;
+                gap: 5px;
+            }
+            .button {
+                font-size: 1.2rem;
+                padding: 14px;
+                min-height: 58px;
+            }
+            .result-box {
+                font-size: 1.4rem;
+                padding: 18px 8px;
+            }
+            .stat-item {
+                white-space: normal;
+                font-size: 0.8rem;
+                padding: 4px 10px;
+            }
+        }
+
+        /* landscape orientation on mobile */
+        @media (max-height: 500px) and (orientation: landscape) {
+            body {
+                align-items: flex-start;
+                padding: 12px;
+            }
+            .card {
+                padding: 18px 20px;
+            }
+            .input-group {
+                margin-bottom: 12px;
+            }
+            .button {
+                min-height: 52px;
+                padding: 10px;
+            }
+        }
+
+        /* high-res big screens */
+        @media (min-width: 1400px) {
+            .card {
+                max-width: 700px;
+            }
+            h1 {
+                font-size: 3.5rem;
+            }
+        }
+
+        /* utility for icons (ensuring they show) */
+        .input-icon {
+            font-size: 1.3rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <div class="header">
+            <div class="badge-container">
+                <span class="badge">WRITTEN APRIL - JUN 2026</span>
+            </div>
+            <h1>VIVA CHECKER PRO</h1>
+            <div class="subtitle">
+                <span>VIVA EXAM DATE</span>
+                <span class="date-chip">07-03-2026</span>
+            </div>
+        </div>
+
+        <!-- note card (english) -->
+        <div class="note-card">
+            <div style="display: flex; align-items: center;">
+                <span class="note-icon">ⓘ</span>
+                <span style="font-weight: 600; color: #92400e;">SELECTED CANDIDATES LIST</span>
+            </div>
+            <p style="margin-top: 8px; color: #78350f; font-size: 0.95rem;">
+                Enter your Roll Number and Phone Number. If correct, you will see a success message and congrats popup.
+            </p>
+        </div>
+
+        <!-- input fields -->
+        <div class="input-group">
+            <label>ROLL NUMBER</label>
+            <div class="input-wrapper">
+                <span class="input-icon"></span>
+                <input type="text" id="rollInput" placeholder="e.g. 65600776" autocomplete="off" inputmode="numeric">
+            </div>
+        </div>
+
+        <div class="input-group">
+            <label>PHONE NUMBER</label>
+            <div class="input-wrapper">
+                <span class="input-icon"></span>
+                <input type="text" id="phoneInput" placeholder="10-digit number" autocomplete="off" inputmode="numeric">
+            </div>
+        </div>
+
+        <!-- verify button -->
+        <button class="button" id="checkBtn">
+            <span style="position: relative; z-index: 1;">🔍 VERIFY</span>
+        </button>
+
+        <!-- result display -->
+        <div class="result-box" id="resultDisplay">
+            <span style="opacity:0.7;">👆 Enter roll & phone</span>
+        </div>
+
+        <!-- stats row -->
+        <div class="stats">
+            <span class="stat-item">Total candidates: 1200</span>
+            <span class="stat-item">WRITTEN PASS: 182</span>
+        </div>
+
+        <!-- footer with linkedin -->
+        <div class="footer">
+            <a href="https://bd.linkedin.com/in/mdsajib-sheikh?trk=people-guest_people_search-card" 
+               target="_blank" 
+               class="linkedin-link">
+                <span>🔗</span>
+                LinkedIn - Md Sajib Sheikh
+                <span style="font-size: 1.2rem;">↗</span>
+            </a>
+            <p style="color: #4a5568; margin: 8px 0; font-weight: 500;">
+                VIVA BOARD · SELECTED CANDIDATE VERIFICATION
+            </p>
+            <p style="margin-top: 16px; color: #718096; font-size: 0.85rem;">
+                © APRIL - JUN 2026
+            </p>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            // raw data (unchanged)
+            const rawData = `1 65600776 Nazmul hossen 1705024127 33
+2 65600979 MST. Tanima Islam Tithi 1634707289 32
+3 65600529 Indranil Sarkar Bipro 1860769065 31
+4 65600691 SAKIBUL MAZUMDER 1326958083 30
+5 65600838 Borhan Uddin Mozumder 1619715414 30
+6 65600008 MD.Robiul Hossen Nihal 1623154703 29
+7 65600959 Moien Uddin 1882881912 29
+8 65601045 UMME HANY FARHANA 1927752325 29
+9 65601068 Md.Gulam Samdani 1571195418 29
+10 65601155 Ayesha Mone 1570248172 29
+11 65600003 MD. Ismail Hossen 1890829043 28
+12 65600045 MD ZAHIDUR RAHMAN 1685609137 28
+13 65600303 NOOR MOHAMMAD 1609292957 28
+14 65600442 Merin Hossain 1720100907 28
+15 65600597 Md Sherajul Islam 1831693943 28
+16 65600862 Kazi Sakowyat Hosen 1866132608 28
+17 65601161 Himel Kumar Roy 1790992390 28
+18 65600136 Taslim Ahmed Maruf 1605719727 27
+19 65600195 PALASH CHANDRA ACHARJEE 1786360982 27
+20 65600337 Md ifraj hasan 1301611320 27
+21 65600361 Md.Shoeib Ahmed 1878530533 27
+22 65600378 Anika Das Arpita 1610841146 27
+23 65600407 MD. HABIBUR RAHMAN MAHIR 1568102649 27
+24 65600440 Tanjina akter 1924295289 27
+25 65600543 SHAJIBUR RAHMAN 1737445498 27
+26 65600670 Md Billal Hossain 1770665258 27
+27 65600794 MD.Hanif 1637812292 27
+28 65600910 Umme Sumaiya 1970585940 27
+29 65601006 SHORMILA AKTER MEEM 1639274878 27
+30 65601061 Pranto Das 1961283523 27
+31 65601159 Nur Md. Arafath Hossain 1595360118 27
+32 65600084 Tanvin Asraf Srabony 1641321189 26
+33 65600201 Mafojor Rahman Yeamin 1921113868 26
+34 65600229 Sonjoy Kumar Saha 1521714472 26
+35 65600268 Mahdin All Nahin 1624921795 26
+36 65600299 MD. ARIFUL ISLAM EMON 1873060152 26
+37 65600403 Imam Hossan 1521233537 26
+38 65600419 MORIUM UN NESA ELA 1754605254 26
+39 65600503 Md Shariful Islam 1605956100 26
+40 65600590 TOWFIQUE IMRAN EMON 1856164228 26
+41 65600651 Nowrin Akter 1776364202 26
+42 65600720 Jannat Fardous 1881732874 26
+43 65600772 Durjoy Karmaker 1765570703 26
+44 65600799 Mymuna Akter Nisha 1938675339 26
+45 65600920 ABDULLAH AL MAMUN 1942145464 26
+46 65600977 MD ARIFUL ISLAM 1718140321 26
+47 65600984 Nishat jahan Rami 1830925342 26
+48 65601001 MOHAMMAD HASIBUL HASAN 1838627158 26
+49 65601035 MD. RAKIB HASAN ONTO 1610147161 26
+50 65601174 SAIFULLAH AS-AD BHUIYAN 1736146356 26
+51 65600088 Sadia Alam 1647005656 25
+52 65600180 Saqiul Islam 1584079975 25
+53 65600244 MD Yousuf Khan Emon 1560049581 25
+54 65600339 Ammar Ibn Easir 1860673704 25
+55 65600441 SK. EMAM UDDIN 1817950563 25
+56 65600447 Yousuf khandaker 1538377169 25
+57 65600504 Rifat Hossain Rabby 1863543855 25
+58 65600569 Nandan Debnath 1823029010 25
+59 65600712 Mst. Mohsena Akter 1518943888 25
+60 65600789 MD. ABU HANIF 1634218983 25
+61 65600834 MD.Soleman Nahid 1919266097 25
+62 65600842 Jannatul Ferdous 1837649106 25
+63 65600847 JOY CHANDRA NATTA 1600672267 25
+64 65600859 Mahi Uddin 1832733732 25
+65 65600953 MD AL AMIN KHAN 1864967383 25
+66 65601022 UMME MEHEZARIN 1909852882 25
+67 65601044 Mainuddin Hossain Tasin 1925125925 25
+68 65601091 Mousumi Akter 1725059781 25
+69 65601137 Nowrin Hossain Oishee 1683523278 25
+70 65600016 Nowsad Jaman Anik 1731060040 24
+71 65600131 sadiya Azad Tanima 1400793718 24
+72 65600194 Md Abu Hanif 1571078110 24
+73 65600397 MD. ISMAIL 1979001076 24
+74 65600409 Rasel Ahmed 1793308705 24
+75 65600461 Kazi fahim 1518924869 24
+76 65600473 UMME HABIBA MARUFA 1821195624 24
+77 65600680 Md Jobaer 1660154153 24
+78 65600740 Eamteaz sarkar zeshan 1330025913 24
+79 65600763 Rajaul Hasan Rahat 1342698571 24
+80 65600771 MD.SYFUL ISLAM 1818118612 24
+81 65600773 MOS. SURIYA AKTER 1617725760 24
+82 65600812 Tahasin Ahammed 1838403958 24
+83 65601141 Md Ramjan Mia 1580843401 24
+84 65600087 Foyej Ahammed Saikut 1735035412 23
+85 65600116 Samirunnahar Samira 1713787588 23
+86 65600133 MD SHAHIN AHEAD 1617808108 23
+87 65600140 Muzahid Mahmud 1869356128 23
+88 65600141 Mahmuda Akter Tanny 1882681188 23
+89 65600173 Md.Tanvir Islam 1883637272 23
+90 65600182 Md. Rasel Hossain 1889490447 23
+91 65600198 MD.RAHAN KHAN 1945499006 23
+92 65600202 Rahul Banik 1971473745 23
+93 65600239 SOMA AKTER 1627004568 23
+94 65600255 Jakaria khan 1518925965 23
+95 65600263 Poja Rani Sarkar 1623452638 23
+96 65600302 Tanvir Ahmed Shakil 1621016470 23
+97 65600320 MD.MUZAHIDUR RAHAMAN 1706783331 23
+98 65600340 Md Nazmul Hasan 1628309596 23
+99 65600429 Md. Ashraful Isam 1617802331 23
+100 65600432 Md Rabiul Hossain 1626344299 23
+101 65600485 MD NAJIB UDDIN 1869966705 23
+102 65600488 Sayeda Rokeya 1751591099 23
+103 65600502 MD DELWAR HOSSAN 1789699944 23
+104 65600623 SAYMA AFRIN SITHI 1762437790 23
+105 65600632 Sabikun Nahar 1642155288 23
+106 65600706 Kazi Mushfiqur Rahaman 1815191111 23
+107 65600815 Israt Jahan Bhuiyan Riya 1632788581 23
+108 65600836 Rayhanul Islam Tusar 1641844404 23
+109 65600928 MD BAYZID Ahmed 1745066997 23
+110 65600954 Mst. Ayesha Sultana 1914838068 23
+111 65600992 Md. Amran Hossain 1735554858 23
+112 65601139 Subrina sultana 1627507151 23
+113 65600082 Md Jakaria Mahmud 1609996967 22
+114 65600102 Robiul Hasan 1715416250 22
+115 65600145 N. M. Tanjil Hasan 1608258302 22
+116 65600181 Fojly Rabbi 1606175473 22
+117 65600191 Sanjida akter 1883875362 22
+118 65600211 Umme Sultana 1627493443 22
+119 65600248 Mst. Sinthiya Habib 1917179588 22
+120 65600297 MD.RAKIBOL ISLAM 1581675743 22
+121 65600391 Md. Sumsul Al-Amin 1626952901 22
+122 65600401 Ahsan Habib 1339559156 22
+123 65600405 MD SAIFUL ISLAM MAZUMDER 1516348182 22
+124 65600434 SHILPE AKTER 1881415246 22
+125 65600437 SUMAIYA SULTANA SUVHA 1318826664 22
+126 65600580 Md Salah Uddin Yousuf 1521714086 22
+127 65600581 FAZLEH RABBI RAFI 1748950404 22
+128 65600595 MD MAHADI HASAN RAFI 1824492226 22
+129 65600626 Shanaj Parvin 1937331972 22
+130 65600639 Mosharaf hossain 1875343120 22
+131 65600648 Masud Hossain Muntasir 1609295583 22
+132 65600659 MD ABDUR NOOR BHUIYAN 1886179255 22
+133 65600753 Md Saidul Haque 1712215953 22
+134 65600881 MD TANBIN HASAN 1647059324 22
+135 65600901 ISRAT JAHAN TOHA 1690217080 22
+136 65600932 TAHIYAT FAIRUZ ADHIA 1732488924 22
+137 65600975 NUSRAT JAHAN 1824870319 22
+138 65600990 MD RABIUL SARKER 1576867567 22
+139 65601019 SOHEL AHAMMED 1619704073 22
+140 65601094 ASMA 1849429968 22
+141 65601157 Md Shariful Islam 1404515766 22
+142 65600024 MD Zillur Rahman Fahim 1854886783 21
+143 65600060 MD JAHIDUL HASAN MOZUMDER 1855669239 21
+144 65600179 MD. MAHIN PATHAN 1640523111 21
+145 65600240 Most. Afroja Akther 1683711970 21
+146 65600280 TAREKUZZAMAN APU 1321689055 21
+147 65600351 Shariful Islam 1951298273 21
+148 65600515 Nusrat Jahan Rifha 1315288490 21
+149 65600539 Md. Najrul Islam 1825515216 21
+150 65600588 Fateha Amin Sadiya 1305922746 21
+151 65600604 Anika Humayra 1905606511 21
+152 65600640 Opu Chandra Das 1822907551 21
+153 65600741 Mohammad Nahid Uddin 1571064682 21
+154 65600748 Rupali Akter 1890110265 21
+155 65600766 Sidratul Moontaha Jannat 1912894156 21
+156 65601008 Sharmin Akter 1343420925 21
+157 65601014 MD NAHID Hasan 1791258982 21
+158 65601171 Most Ayesha Akter 1400793458 21
+159 65600165 Durjoy Saha Anik 1522102792 20
+160 65600200 Giash Uddin 1795576158 20
+161 65600206 Rahad Islam 1340103220 20
+162 65600225 Md Masum Mia 1883805790 20
+163 65600331 Pranta Chandra Sutradhor 1307413034 20
+164 65600332 Peuri Islam 1732310808 20
+165 65600342 MD. ABDUL KADER 1846520835 20
+166 65600356 HIMEL KUMAR SARKER 1627135054 20
+167 65600377 MD MEHEDI HASAN 1766364728 20
+168 65600411 Mehedi Hassan 1871336343 20
+169 65600426 Asraful Islam 1309571410 20
+170 65600522 Md.Safiullah 1965704038 20
+171 65600535 MUHAMMAD SUHEIL 1907370186 20
+172 65600565 MD AL AMIN MUNSHI 1676747666 20
+173 65600728 Azharul Islam 1635208611 20
+174 65600732 MD. RASEL KAZI 1821958846 20
+175 65600792 Najifa Tabassum Mim 1619571797 20
+176 65600811 Samia Tul Nidhe 1828432929 20
+177 65600828 Rakib Hosain 1759781527 20
+178 65600921 MD REFAT CHOWDHURY SHOUVO 1701758479 20
+179 65601023 Kazi Umme Haney 1631311718 20
+180 65601114 Md.Ashiqur Rahman 1622622138 20
+181 65601149 MD. JOBAER HASAN 1622030065 20
+182 65601153 FARJANA AHMED POLY 1850550949 20`;
+
+            // parse (exactly same)
+            function parseRawData(text) {
+                const lines = text.split('\n');
+                const records = [];
+                let pendingSerial = null;
+                const fullLineRegex = /^\s*(\d+)\s+(\d+)\s+(.+?)\s+(\d{10})\s+(\d+)\s*$/;
+
+                for (let line of lines) {
+                    line = line.trim();
+                    if (line === '') continue;
+                    if (line.includes('District Name:') || line.includes('Written Exam Mark Sheet')) continue;
+
+                    const justSerialMatch = line.match(/^\d+$/);
+                    if (justSerialMatch) {
+                        pendingSerial = justSerialMatch[0];
+                        continue;
+                    }
+
+                    const match = line.match(fullLineRegex);
+                    if (match) {
+                        records.push({
+                            sl: match[1],
+                            roll: match[2],
+                            name: match[3].trim(),
+                            phone: match[4],
+                            marks: match[5]
+                        });
+                        pendingSerial = null;
+                    } else {
+                        const continuationRegex = /^\s*(\d+)\s+(.+?)\s+(\d{10})\s+(\d+)\s*$/;
+                        const contMatch = line.match(continuationRegex);
+                        if (contMatch && pendingSerial !== null) {
+                            records.push({
+                                sl: pendingSerial,
+                                roll: contMatch[1],
+                                name: contMatch[2].trim(),
+                                phone: contMatch[3],
+                                marks: contMatch[4]
+                            });
+                            pendingSerial = null;
+                        }
+                    }
+                }
+                return records;
+            }
+
+            const candidateList = parseRawData(rawData);
+            
+            const rollInput = document.getElementById('rollInput');
+            const phoneInput = document.getElementById('phoneInput');
+            const checkBtn = document.getElementById('checkBtn');
+            const resultDiv = document.getElementById('resultDisplay');
+
+            function normalizePhone(ph) {
+                return ph.replace(/\D/g, '');
+            }
+
+            function findCandidate(roll, phone) {
+                const cleanPhone = normalizePhone(phone);
+                return candidateList.find(c => c.roll === roll && c.phone === cleanPhone);
+            }
+
+            function setLoading(isLoading) {
+                if (isLoading) {
+                    checkBtn.innerHTML = '<span class="loading"></span> VERIFYING...';
+                    checkBtn.disabled = true;
+                } else {
+                    checkBtn.innerHTML = '<span style="position: relative; z-index: 1;">🔍 VERIFY</span>';
+                    checkBtn.disabled = false;
+                }
+            }
+
+            function handleCheck() {
+                const roll = rollInput.value.trim();
+                const phone = phoneInput.value.trim();
+
+                if (!roll || !phone) {
+                    alert("⚠️ Please enter both Roll Number and Phone Number.");
+                    resultDiv.innerHTML = '<span style="opacity:0.7;">⚠️ Enter roll & phone</span>';
+                    resultDiv.classList.remove('pass', 'fail');
+                    return;
+                }
+
+                setLoading(true);
+
+                setTimeout(() => {
+                    const candidate = findCandidate(roll, phone);
+
+                    if (candidate) {
+                        alert(`✨ Congratulations! ✨\n\n${candidate.name}\nYou have been selected for the VIVA.`);
+                        
+                        resultDiv.innerHTML = `
+                            <span style="font-size: 2rem; line-height: 1.2; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: center;">
+                                🏆 PASSED
+                            </span>
+                            <div class="details">
+                                <div style="font-size: 1.2rem; font-weight: 700; margin-bottom: 6px;">
+                                    ${candidate.name}
+                                </div>
+                                <div style="display: flex; justify-content: center; gap: 12px 18px; flex-wrap: wrap;">
+                                    <span>🎫 Roll: ${candidate.roll}</span>
+                                    <span>📞 ${candidate.phone.slice(0,4)}XXXX${candidate.phone.slice(-4)}</span>
+                                    <span>📊 Marks: ${candidate.marks}</span>
+                                </div>
+                            </div>
+                        `;
+                        resultDiv.classList.add('pass');
+                        resultDiv.classList.remove('fail');
+                    } else {
+                        alert(`❌ Sorry\n\nThe information you provided was not found in the list.`);
+                        
+                        resultDiv.innerHTML = `
+                            <span style="font-size: 2rem; line-height: 1.2;">❌ NOT FOUND</span>
+                            <div class="details" style="background: #fff5f5;">
+                                <span style="color: #c53030;">
+                                    ⚠️ Roll "${roll}" and given phone number<br>are not on the list.
+                                </span>
+                            </div>
+                        `;
+                        resultDiv.classList.add('fail');
+                        resultDiv.classList.remove('pass');
+                    }
+                    
+                    setLoading(false);
+                }, 600);
+            }
+
+            checkBtn.addEventListener('click', handleCheck);
+            rollInput.addEventListener('keypress', (e) => { if (e.key === 'Enter') handleCheck(); });
+            phoneInput.addEventListener('keypress', (e) => { if (e.key === 'Enter') handleCheck(); });
+
+            window.addEventListener('load', () => rollInput.focus());
+        })();
+    </script>
+</body>
+</html>
